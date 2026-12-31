@@ -14,6 +14,7 @@ TARGET = ROOT / "dist" / "renderer.js"
 SOURCE = Path(__file__).with_name("FakeRoles.js")
 FOOTER = re.compile(rb"/\*endcord-layout (\d+) (\d+) (\d+)\*/\n?$")
 NAME = "FakeRoles"
+VERSION = "1.1.0"
 
 
 def require(condition, reason):
@@ -100,24 +101,51 @@ def rebuild(data, remove=False):
     return result
 
 
-def apply(remove, expected=None):
+def backups():
+    return ROOT / "backups" / NAME
+
+
+def installed(data):
+    _, _, index, chunks, _ = parse(data)
+    if NAME not in index["p"]:
+        return None
+    start, size = index["c"][index["p"][NAME][0]]
+    source = chunks[start:start + size].split(b"=", 1)[1].strip()
+    match = re.search(rb'name: "FakeRoles",\s*version: "(\d+\.\d+\.\d+)"', source)
+    if match:
+        return match[1].decode()
+    if hashlib.sha256(source).hexdigest() == "0cb982209ecc3ed0d6794d9dfe7bd05e68c044fd5bcd77a5767a0a8dd21641b4":
+        return "1.0.0"
+    return "Legacy"
+
+
+def restore(path):
+    require(path.parent == backups() and not path.is_symlink(), "Invalid backup")
+    data = path.read_bytes()
+    require(path.name == hashlib.sha256(data).hexdigest() + ".js", "Backup checksum mismatch")
+    return apply(False, replacement=data)
+
+
+def apply(remove, expected=None, replacement=None, keep_backup=True):
     require(TARGET.is_file(), "Endcord not found in %APPDATA%\\Endcord.")
     for path in (ROOT, TARGET.parent, TARGET, ROOT / "backups", ROOT / "backups" / NAME):
         require(not path.is_symlink() and not path.is_junction(), "Unexpected link")
     require(not TARGET.with_name("update-state.json").exists(), "Endcord update pending")
     original = TARGET.read_bytes()
     require(expected is None or expected == original, 'Endcord changed')
-    result = rebuild(original, remove)
+    result = rebuild(original, remove) if replacement is None else replacement
     if result == original:
         return "Already up to date."
-    require(rebuild(result, remove) == result, "Repeat check failed")
+    if replacement is None:
+        require(rebuild(result, remove) == result, "Repeat check failed")
     require(rebuild(result, True) == rebuild(original, True), "Other modules changed")
-    backup = ROOT / "backups" / "FakeRoles" / (hashlib.sha256(original).hexdigest() + ".js")
-    backup.parent.mkdir(exist_ok=True, parents=True)
-    require(not backup.is_symlink(), "Unexpected backup link")
-    if not backup.exists():
-        backup.write_bytes(original)
-    require(backup.read_bytes() == original, "Backup failed")
+    if keep_backup or replacement is not None or remove:
+        backup = ROOT / "backups" / "FakeRoles" / (hashlib.sha256(original).hexdigest() + ".js")
+        backup.parent.mkdir(exist_ok=True, parents=True)
+        require(not backup.is_symlink(), "Unexpected backup link")
+        if not backup.exists():
+            backup.write_bytes(original)
+        require(backup.read_bytes() == original, "Backup failed")
     with tempfile.NamedTemporaryFile(dir=TARGET.parent, delete=False) as output:
         temporary = Path(output.name)
         output.write(result)
@@ -129,6 +157,8 @@ def apply(remove, expected=None):
         require(TARGET.read_bytes() == result, "Write failed")
     finally:
         temporary.unlink(missing_ok=True)
+    if not keep_backup and not remove and replacement is None:
+        return "Installed"
     return ("Plugin removed." if remove else "Plugin installed. Enable FakeRoles in Endcord settings.") + f"\n\nBackup\n{backup}"
 
 

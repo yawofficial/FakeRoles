@@ -6,28 +6,22 @@ Preview roles, nickname colors and the owner crown in Endcord. Changes are visib
 
 An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord). This project is independent of Discord and Endcord.
 
-## Download v1.0.0
+## FakeRoles 1.1.0 for Windows x64
 
-| Windows x64 | Requirements |
-| --- | --- |
-| [FakeRoles-Setup.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0/FakeRoles-Setup.exe) | Standalone graphical installer with optional automatic recovery |
-| [FakeRoles-Manual.zip](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0/FakeRoles-Manual.zip) | Python 3.14, no extra packages |
+**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.1.0/FakeRoles.exe)**
 
-Both options modify `%APPDATA%\Endcord\dist\renderer.js` and save a backup first. The installer checks the structure of the client before writing. File installation and recovery were tested during development on Endcord 4.1.3 builds `3a44fe1` and `f25428e`. Future builds may need an updated installer.
+One file installs, updates, repairs and removes the plugin. The manager modifies the local `%APPDATA%\Endcord\dist\renderer.js` file.
 
-## Install
+SHA-256 · `602ca99dcaa703395483aa38be211a171a0d6f040f2b1926006d62a9e9ee25c6`
 
-Close Discord completely, including its system tray icon. Choose one method.
+Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.1.0**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
 
-**Graphical installer** — Run FakeRoles-Setup.exe, wait for the compatibility check and click **Install FakeRoles**. If upgrading, click **Apply and repair**. The executable is unsigned. Check its SHA-256 against the [release notes](https://github.com/yawofficial/FakeRoles/releases/tag/v1.0.0).
+The manager displays the detected Endcord build, the installed plugin and the latest stable release when checked. Use **EN** or **RU** to override your Windows language. Legacy builds without version metadata are labelled Legacy.
 
-**Manual installation** — Extract the entire ZIP, open PowerShell in the extracted folder and run the following command. The scripts register the plugin with Endcord, so keep the files together.
-
-```powershell
-python -B install.py --quiet
-```
-
-Restart Discord and enable FakeRoles in Endcord settings. ForceOwnerCrown is required. The installer is in English. Plugin controls use Russian when the client reports a Russian locale and English otherwise.
+- **Check** reads the latest public GitHub release. When a newer version is available, choose Download and save it under a different name or in another folder. Run the new manager to apply the update. Downloads are checked against the GitHub asset SHA-256. Checking on startup is optional.
+- **Repair** reapplies the bundled plugin. **Backups** lists saved renderers and lets you restore a compatible copy after a checksum check. Restoring disables scheduled recovery.
+- Close Discord before changing files. To remove the plugin, choose **Uninstall**. To turn off background recovery, clear its checkbox and apply the settings. Recovery creates a local worker and a Windows task only when enabled.
+- To install manually from source, run `python -B install.py --quiet` with Python 3.14 in the repository root. Use `python -B install.py --remove --quiet` to remove it.
 
 ## Using FakeRoles
 
@@ -41,9 +35,9 @@ Restart Discord and enable FakeRoles in Endcord settings. ForceOwnerCrown is req
 
 Optional **Restore after Endcord updates** creates a per-user Windows scheduled task. It checks every 15 minutes while you are signed in and restores the bundled plugin if it is missing from a compatible build. It does not download updates. Restart Discord after recovery. See `%LOCALAPPDATA%\FakeRoles\recovery.log` for the latest recovery result or error.
 
-To disable recovery, clear the checkbox and click **Apply and repair**. Manual installation does not create a scheduled task. Repeat the manual command if an update removes the plugin.
+To disable recovery, clear the checkbox and click **Apply settings**. Manual installation does not create a scheduled task. Repeat the manual command if an update removes the plugin.
 
-Close Discord and select **Uninstall** in the installer, or run the command below from the extracted folder. Both methods disable scheduled recovery and preserve settings and backups.
+Close Discord and select **Uninstall** in the installer, or run the command below from the source folder. Both methods disable scheduled recovery and preserve settings and backups.
 
 ```powershell
 python -B install.py --remove --quiet
@@ -60,6 +54,7 @@ python -m pip install -r requirements-build.txt
 .\build.ps1
 python -B verify.py
 python -B verify.py --exe
+python -B -m unittest test_manager
 ```
 
 The executable is written to `dist`. Tests read a compatible local renderer and write to temporary copies. To test a build transition, append the path to another clean renderer after `--exe`. Scheduler registration is mocked. The recovery handler runs directly.

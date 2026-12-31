@@ -1061,6 +1061,7 @@ function FakeRoles(require, module) {
 
     module.exports = { default: definePlugin({
         name: "FakeRoles",
+        version: "1.1.0",
         description: localize("Use + in a profile to add roles. Right-click + for colors and custom roles or a member for the owner crown. Only you see the changes.", "Роли через + в профиле. ПКМ по плюсу — цвет и свои роли. ПКМ по участнику — корона. Видно только тебе."),
         authors: [{ name: "yaw", id: 1216707199741591642n }],
         tags: ["Appearance", "Roles", "Servers"],

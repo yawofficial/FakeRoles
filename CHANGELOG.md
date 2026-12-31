@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+One Windows executable for installation, updates, repairs, rollback and removal. Added Russian and English manager controls, optional release checks, verified downloads and a custom crown icon.
+
 ## 1.0.0
 
 First stable release for Windows x64. Includes the standalone installer and manual ZIP, English setup and documentation, Russian documentation and English or Russian plugin controls.

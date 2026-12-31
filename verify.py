@@ -44,7 +44,7 @@ def run():
         subprocess.run(["node","--check","FakeRoles.js"],check=True)
         for suite in ("regression","self","hidden","audit"):
             subprocess.run(["node",f"tests/{suite}.cjs"],env=env,check=True)
-        command = [str(Path("dist/FakeRoles-Setup.exe").resolve())] if "--exe" in sys.argv else [sys.executable,"install.py"]
+        command = [str(Path("dist/FakeRoles.exe").resolve())] if "--exe" in sys.argv else [sys.executable,"install.py"]
         def invoke(*args, fail=False):
             result = subprocess.run([*command,*args,"--quiet"],env=env,timeout=60)
             check(result.returncode == int(fail), f"Unexpected exit {result.returncode}")
