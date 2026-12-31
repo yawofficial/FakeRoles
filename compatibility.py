@@ -4,12 +4,12 @@ import re
 def unique(pattern, data, label):
     matches = list(re.finditer(pattern, data))
     if len(matches) != 1:
-        raise ValueError(f"Не удалось однозначно определить {label}")
+        raise ValueError(f"Could not uniquely identify {label}")
     return matches[0]
 
 
 def validate_core(head):
-    table = unique(rb"window\.EndcordChunks.{1,120}?;[\w$]+=\[([^\]]+)\]", head, "таблицу API")[1]
+    table = unique(rb"window\.EndcordChunks.{1,120}?;[\w$]+=\[([^\]]+)\]", head, "API table")[1]
     entries = re.split(rb",(?=\(\)=>|[\w$]+,)", table)
     for index, key in [(12,b"getIsEndcordHidden"), (29,b"definePluginSettings"), (98,b"OptionType"),
                        (101,b"GuildRoleStore"), (103,b"findStoreLazy")]:
@@ -18,7 +18,7 @@ def validate_core(head):
             module = entry.split(b"(")[-1].rstrip(b")")
         else:
             loader = re.escape(entry[4:-2])
-            module = unique(rb"(?<![\w$])"+loader+rb"=.{1,80}?\.exports=\(.{1,32}?,\w+\(([\w$]+)\)", head, "модуль API")[1]
+            module = unique(rb"(?<![\w$])"+loader+rb"=.{1,80}?\.exports=\(.{1,32}?,\w+\(([\w$]+)\)", head, "API module")[1]
         unique(rb"\b\w+\("+re.escape(module)+rb",\{[^{}]*?\b"+key+rb":", head, key.decode())
 
 
@@ -31,10 +31,10 @@ def visibility(head, remove):
     wrapper = b'r("div",{className:"vc-message-decorations-wrapper"},t))'
     head = head.replace(b"return r(frChatSwitch,{data:e},"+wrapper, normal+wrapper)
     if b"frProfileSwitch" in head or b"frChatSwitch" in head:
-        raise ValueError("Неизвестная модификация интерфейса")
+        raise ValueError("Unknown UI modification")
     hook = unique(rb"useEndcordHidden:\(\)=>([\w$]+)\}",head,"HideEndcord")[1]
-    chat = unique(rb"function [\w$]+\(e\)\{if\([\w$]+\.size===0\)return null;[^;]{1,400}Message Decoration[^;]{1,180};"+re.escape(normal)+rb""+re.escape(wrapper),head,"сообщения")
-    profile = unique(rb"function ([\w$]+)\(e\)\{"+re.escape(normal)+rb"r\(([\w$]+),\{\.\.\.e\}\)\)\}",head,"профиль")
+    chat = unique(rb"function [\w$]+\(e\)\{if\([\w$]+\.size===0\)return null;[^;]{1,400}Message Decoration[^;]{1,180};"+re.escape(normal)+rb""+re.escape(wrapper),head,"message decorations")
+    profile = unique(rb"function ([\w$]+)\(e\)\{"+re.escape(normal)+rb"r\(([\w$]+),\{\.\.\.e\}\)\)\}",head,"profile")
     if remove:
         return head
     prefix = b"function frChatSwitch({data:e,children:t}){return "+hook+b"()?globalThis.Endcord?.Plugins?.plugins?.FakeRoles?.renderMessageDecoration?.(e)??null:t}"
@@ -50,5 +50,5 @@ def viewer_number(index, chunks):
         if b"permissionsSortOrder" in chunks[start:start+size]:
             matches.append(number)
     if len(matches) != 1:
-        raise ValueError("Несовместимая версия PermissionsViewer")
+        raise ValueError("Unsupported PermissionsViewer version")
     return matches[0]

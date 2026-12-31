@@ -23,7 +23,7 @@ def task(*args):
 def validate():
     for path in (HOME, STATE, WORKER, LOG, STAMP):
         if path.is_symlink() or path.is_junction():
-            raise ValueError("Недопустимая ссылка в папке восстановления")
+            raise ValueError("Unexpected link in recovery folder")
 
 
 def identifier():
@@ -45,13 +45,13 @@ def configure(enabled):
             WORKER.unlink(missing_ok=True)
         return
     if not getattr(sys, "frozen", False):
-        raise ValueError("Восстановление доступно в собранном EXE")
+        raise ValueError("Automatic recovery requires the bundled EXE")
     HOME.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=HOME) as folder:
         copy = Path(folder) / WORKER.name
         shutil.copyfile(sys.executable, copy)
         if copy.read_bytes() != Path(sys.executable).read_bytes():
-            raise OSError("Ошибка копирования установщика")
+            raise OSError("Failed to copy installer")
         copy.replace(WORKER)
     STAMP.unlink(missing_ok=True)
     if not STATE.exists():
@@ -83,7 +83,7 @@ def recover(engine):
         return
     engine.apply(False, expected=data)
     STAMP.write_text(hashlib.sha256(engine.TARGET.read_bytes()).hexdigest())
-    record("FakeRoles восстановлен. Перезапустите Discord.")
+    record("FakeRoles restored. Restart Discord.")
 
 
 def record(message):

@@ -5,8 +5,9 @@ function FakeRoles(require, module) {
     const common = require("k101")
     const { findStoreLazy } = require("k103")
     const members = findStoreLazy("ChannelMemberStore")
+    const localize = (english, russian) => (common.LocaleStore?.locale ?? globalThis.document?.documentElement?.lang ?? "en").startsWith("ru") ? russian : english
     const settings = definePluginSettings({
-        servers: { type: OptionType.CUSTOM, description: "Локальные настройки серверов", default: {} }
+        servers: { type: OptionType.CUSTOM, description: localize("Local server settings", "Локальные настройки серверов"), default: {} }
     })
     const h = (...args) => common.React.createElement(...args)
     const currentGuild = () => common.SelectedGuildStore.getGuildId()
@@ -330,7 +331,7 @@ function FakeRoles(require, module) {
         const adjusted = props.groups.map(adjust)
         for (const { id, incoming } of missing.values()) {
             const existing = adjusted.find(group => group.id === id)
-            const title = catalog(guild).find(role => role.id === id)?.name ?? "В сети"
+            const title = catalog(guild).find(role => role.id === id)?.name ?? localize("Online", "В сети")
             const count = (existing?.count ?? 0) + incoming.length
             const insert = arranged.findIndex(row => row?.type === "GROUP" && order.get(row.id) > order.get(id))
             const index = insert < 0 ? arranged.length : insert
@@ -434,7 +435,7 @@ function FakeRoles(require, module) {
         if (header < 0) {
             const index = adjust(before)
             const existing = groups.find(group => group.id === target)
-            const title = top?.name ?? (offline ? "Не в сети" : "В сети")
+            const title = top?.name ?? (offline ? localize("Offline", "Не в сети") : localize("Online", "В сети"))
             const group = groupHeader(target, title, existing?.count ?? 1, index)
             if (existing) groups[groups.indexOf(existing)] = { ...existing, ...group }
             else {
@@ -656,7 +657,7 @@ function FakeRoles(require, module) {
     const field = (label, input) => h("label", { className: "fr-field" }, label, input)
     const input = (value, change, props = {}) => h("input", { value, onChange: event => change(event.target.value), ...props })
     const colorPicker = (color, change) => h("div", { className: "fr-row" },
-        input(validColor(color) ? color : "#8698ff", change, { type: "color", "aria-label": "Палитра" }),
+        input(validColor(color) ? color : "#8698ff", change, { type: "color", "aria-label": localize("Color picker", "Палитра") }),
         input(color, change, { maxLength: 7, placeholder: "#8698FF", "aria-label": "HEX" }))
     const administrator = 1n << 3n
     const manageRoles = 1n << 28n
@@ -764,8 +765,8 @@ function FakeRoles(require, module) {
                     remove.type = "button"
                     remove.className = "fr-remove"
                     remove.innerHTML = `<svg width="14" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${removePath}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`
-                    remove.title = allowed ? "Снять роль" : "Скрыть роль только у себя"
-                    remove.setAttribute("aria-label", (allowed ? "Снять роль " : "Скрыть локально ") + label)
+                    remove.title = allowed ? localize("Remove role", "Снять роль") : localize("Hide role locally", "Скрыть роль только у себя")
+                    remove.setAttribute("aria-label", (allowed ? localize("Remove role ", "Снять роль ") : localize("Hide locally ", "Скрыть локально ")) + label)
                     remove.onmousedown = event => event.stopPropagation()
                     remove.onclick = event => {
                         event.preventDefault()
@@ -823,14 +824,14 @@ function FakeRoles(require, module) {
             ...roles.map(role => h("span", { className: "fr-tag", key: role.id, "data-fr-role": role.id, role: "listitem", title: role.name },
                 roleIcon(role), h("span", { className: "fr-label" }, role.name),
                 allowed?.has(role.id) !== false && button(icon(true), () => setRole(guild, user, role.id, false), {
-                    className: "fr-remove", "aria-label": (hidden ? "Снять роль " : "Снять локальную роль ") + role.name
+                    className: "fr-remove", "aria-label": (hidden ? localize("Remove role ", "Снять роль ") : localize("Remove local role ", "Снять локальную роль ")) + role.name
                 }))),
             showPlus && button(icon(false), event => {
                 if (!hidden && event.shiftKey) custom(event)
                 else setPanel(panel ? "" : "roles")
             }, {
-                className: nativePlus && !hidden ? "fr-plus fr-local" : "fr-plus", ref: anchor, title: hidden ? "Добавить роль" : "Добавить роль только у себя · ПКМ — цвет и свои роли",
-                "aria-label": hidden ? "Добавить роль" : "Добавить роль только у себя", "aria-expanded": Boolean(panel),
+                className: nativePlus && !hidden ? "fr-plus fr-local" : "fr-plus", ref: anchor, title: hidden ? localize("Add Role", "Добавить роль") : localize("Add role locally · Right-click for colors and custom roles", "Добавить роль только у себя · ПКМ — цвет и свои роли"),
+                "aria-label": hidden ? localize("Add Role", "Добавить роль") : localize("Add role locally", "Добавить роль только у себя"), "aria-expanded": Boolean(panel),
                 "aria-haspopup": "dialog", onContextMenu: hidden ? undefined : custom
             }),
             showPlus && panel && h(Popup, { guild, user, anchor, panel, close: () => setPanel("") }))
@@ -883,7 +884,7 @@ function FakeRoles(require, module) {
                 if (box.matches(":popover-open")) box.hidePopover()
             }
         }, [panel])
-        return h("div", { ref, className: "fr-popup", role: "dialog", popover: "manual", "aria-label": hiddenMode() ? "Роли" : "Локальные роли",
+        return h("div", { ref, className: "fr-popup", role: "dialog", popover: "manual", "aria-label": hiddenMode() ? localize("Roles", "Роли") : localize("Local roles", "Локальные роли"),
             onKeyDown: e => e.stopPropagation(), onMouseDown: e => e.stopPropagation(), onClick: e => e.stopPropagation() },
             h(panel === "custom" ? CustomRoles : Picker, { guild, user, close }))
     }
@@ -920,13 +921,13 @@ function FakeRoles(require, module) {
                 setQuery(value)
                 setFocus(-1)
                 if (results.current) results.current.scrollTop = 0
-            }, { placeholder: "Роль", "aria-label": "Роль", className: "fr-search", onKeyDown: navigate, autoComplete: "off" }),
+            }, { placeholder: localize("Role", "Роль"), "aria-label": localize("Role", "Роль"), className: "fr-search", onKeyDown: navigate, autoComplete: "off" }),
             options.length ? h("div", { ref: results, className: "fr-results" },
                 ...options.map((role, i) => button([h("span", { className: "fr-icon", key: "icon" }, roleIcon(role)),
                     h("span", { className: "fr-label", key: "name" }, role.name)], () => select(role), {
                     key: role.id, className: "fr-choice" + (focus === i ? " fr-current" : ""), title: role.name,
                     onMouseMove: () => focus !== i && setFocus(i)
-                }))) : h("div", { className: "fr-empty", role: "status" }, "Нет элементов для показа"))
+                }))) : h("div", { className: "fr-empty", role: "status" }, localize("No items to display", "Нет элементов для показа")))
     }
 
     function CustomRoles({ guild, user, close }) {
@@ -955,13 +956,13 @@ function FakeRoles(require, module) {
         }
         function commit() {
             if (!draft) {
-                if (color && !validColor(color)) return setError("Укажи цвет в формате #RRGGBB.")
+                if (color && !validColor(color)) return setError(localize("Enter a color in #RRGGBB format.", "Укажи цвет в формате #RRGGBB."))
                 updatePerson(guild, user, { ...person, color })
             } else {
-                if (!draft.name.trim()) return setError("Введи название роли.")
-                if (!validColor(draft.color)) return setError("Укажи цвет в формате #RRGGBB.")
+                if (!draft.name.trim()) return setError(localize("Enter a role name.", "Введи название роли."))
+                if (!validColor(draft.color)) return setError(localize("Enter a color in #RRGGBB format.", "Укажи цвет в формате #RRGGBB."))
                 const position = Number(draft.position)
-                if (draft.position === "" || !Number.isInteger(position) || position < 0 || position > 9999) return setError("Приоритет от 0 до 9999.")
+                if (draft.position === "" || !Number.isInteger(position) || position < 0 || position > 9999) return setError(localize("Enter a priority from 0 to 9999.", "Приоритет от 0 до 9999."))
                 const role = { ...draft, id: draft.id || "local-" + crypto.randomUUID(), position, name: draft.name.trim(), icon: draft.icon.trim() }
                 const assigned = draft.id ? person : { ...person, roles: [...person.roles ?? [], role.id] }
                 updatePerson(guild, user, assigned, { roles: [...roles.filter(item => item.id !== role.id), role] })
@@ -969,24 +970,24 @@ function FakeRoles(require, module) {
             close()
         }
         const controls = draft ? [
-            field("Название", input(draft.name, name => edit({ name }), { maxLength: 100 })),
-            field("Цвет", colorPicker(draft.color, color => edit({ color }))),
-            field("Иконка", input(draft.icon, icon => edit({ icon }), { maxLength: 16, placeholder: "✦" })),
-            field("Приоритет", input(draft.position, position => edit({ position }), { type: "number", min: 0, max: 9999 })),
-            draft.id && button(confirm ? "Подтвердить удаление у всех" : "Удалить роль", remove)
+            field(localize("Name", "Название"), input(draft.name, name => edit({ name }), { maxLength: 100 })),
+            field(localize("Color", "Цвет"), colorPicker(draft.color, color => edit({ color }))),
+            field(localize("Icon", "Иконка"), input(draft.icon, icon => edit({ icon }), { maxLength: 16, placeholder: "✦" })),
+            field(localize("Priority", "Приоритет"), input(draft.position, position => edit({ position }), { type: "number", min: 0, max: 9999 })),
+            draft.id && button(confirm ? localize("Confirm removal for everyone", "Подтвердить удаление у всех") : localize("Delete role", "Удалить роль"), remove)
         ] : [
-            field("Цвет ника", colorPicker(color, setColor)),
-            button("По цвету роли", () => setColor("")),
-            ...roles.map(role => button("Изменить · " + role.name, () => edit(role), { key: role.id })),
-            button("Создать свою роль", () => edit({ name: "", icon: "", color: "#8698ff", position: 1000 }))
+            field(localize("Nickname color", "Цвет ника"), colorPicker(color, setColor)),
+            button(localize("Use role color", "По цвету роли"), () => setColor("")),
+            ...roles.map(role => button(localize("Edit · ", "Изменить · ") + role.name, () => edit(role), { key: role.id })),
+            button(localize("Create custom role", "Создать свою роль"), () => edit({ name: "", icon: "", color: "#8698ff", position: 1000 }))
         ]
         return h("div", { className: "fr-editor" }, ...controls,
             error && h("div", { role: "alert" }, error),
-            h("div", { className: "fr-row" }, button(draft ? "Назад" : "Отмена", draft ? () => {
+            h("div", { className: "fr-row" }, button(draft ? localize("Back", "Назад") : localize("Cancel", "Отмена"), draft ? () => {
                 setDraft(null)
                 setError("")
                 setConfirm(false)
-            } : close), button("Сохранить", commit, { className: "fr-save" })))
+            } : close), button(localize("Save", "Сохранить"), commit, { className: "fr-save" })))
     }
 
     function menu(items, guild, user) {
@@ -996,15 +997,15 @@ function FakeRoles(require, module) {
         const checked = crownFor(guild) === user.id
         if (hiddenMode()) return
         items.push(h(MenuCheckboxItem, {
-            id: "fr-crown", key: "fr-crown", checked, label: "Корона владельца",
+            id: "fr-crown", key: "fr-crown", checked, label: localize("Owner crown", "Корона владельца"),
             action: () => toggleCrown(guild, user.id)
         }))
         items.push(h(MenuItem, { key: "fake-roles", id: "fake-roles", label: "FakeRoles" },
-            data.people?.[user.id] && h(MenuItem, { id: "fr-reset", color: "danger", label: "Сбросить участника",
+            data.people?.[user.id] && h(MenuItem, { id: "fr-reset", color: "danger", label: localize("Reset member", "Сбросить участника"),
                 action: () => updatePerson(guild, user.id, null) }),
             (data.hideOwner || data.roles?.length > 0 || Object.keys(data.people ?? {}).length > 0) &&
-                h(MenuItem, { id: "fr-clear", label: "Сбросить весь сервер", color: "danger" },
-                    h(MenuItem, { id: "fr-confirm", label: "Удалить все настройки FakeRoles здесь", color: "danger", action: () => save(guild, {}) }))))
+                h(MenuItem, { id: "fr-clear", label: localize("Reset server", "Сбросить весь сервер"), color: "danger" },
+                    h(MenuItem, { id: "fr-confirm", label: localize("Delete all FakeRoles settings for this server", "Удалить все настройки FakeRoles здесь"), color: "danger", action: () => save(guild, {}) }))))
     }
 
     const css = `
@@ -1060,7 +1061,7 @@ function FakeRoles(require, module) {
 
     module.exports = { default: definePlugin({
         name: "FakeRoles",
-        description: "Роли через + в профиле. ПКМ по плюсу — цвет и свои роли. ПКМ по участнику — корона. Видно только тебе.",
+        description: localize("Use + in a profile to add roles. Right-click + for colors and custom roles or a member for the owner crown. Only you see the changes.", "Роли через + в профиле. ПКМ по плюсу — цвет и свои роли. ПКМ по участнику — корона. Видно только тебе."),
         authors: [{ name: "yaw", id: 1216707199741591642n }],
         tags: ["Appearance", "Roles", "Servers"],
         enabledByDefault: true,

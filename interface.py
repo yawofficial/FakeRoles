@@ -43,27 +43,27 @@ def show(engine, preview=False):
     icon.create_polygon(9,17,18,23,25,11,32,23,41,17,37,33,13,33,fill=BG)
     icon.create_line(14,37,36,37,width=2,fill=BG)
     label(title,"FakeRoles",23,TEXT,True).pack(side="left")
-    label(title,"1.0.0-rc.2    /    yaw",10,MUTED).pack(side="right")
-    label(main,"Локальные роли для Endcord",12,MUTED).pack(anchor="w",pady=(6,20))
+    label(title,"1.0.0    /    yaw",10,MUTED).pack(side="right")
+    label(main,"Local roles for Endcord",12,MUTED).pack(anchor="w",pady=(6,20))
     card=tk.Frame(main,bg=PANEL,padx=18,pady=15)
     card.pack(fill="x")
-    status=label(card,"Проверяем Endcord…",12,MINT,True)
+    status=label(card,"Checking Endcord…",12,MINT,True)
     status.pack(fill="x")
     info=label(card,"",10,MUTED)
     info.config(width=54,wraplength=430)
     info.pack(fill="x",pady=(4,0))
     auto=tk.BooleanVar(value=recovery.STATE.exists())
-    toggle=tk.Checkbutton(main,text=" Восстанавливать после обновлений",variable=auto,
+    toggle=tk.Checkbutton(main,text=" Restore after Endcord updates",variable=auto,
         font=("Segoe UI",11,"bold"),cursor="hand2",bg=BG,fg=TEXT,selectcolor=PANEL,
         activebackground=BG,activeforeground=ACCENT,highlightthickness=0)
     toggle.pack(anchor="w",pady=(20,4))
-    label(main,"Планировщик Windows проверяет Endcord каждые 15 минут,\nпока вы в системе. Подключение к сети не требуется.",10,MUTED).pack(anchor="w")
-    label(main,"Перед установкой или удалением закройте Discord.",10,ACCENT).pack(anchor="w",pady=(20,12))
+    label(main,"Windows checks every 15 minutes while you’re signed in.\nNo internet connection required.",10,MUTED).pack(anchor="w")
+    label(main,"Close Discord before installing or removing FakeRoles.",10,ACCENT).pack(anchor="w",pady=(20,12))
     actions=tk.Frame(main,bg=BG)
     actions.pack(fill="x")
-    primary=button(actions,"Установить",lambda:run(False),True)
+    primary=button(actions,"Install",lambda:run(False),True)
     primary.pack(side="left",expand=True,fill="x")
-    remove=button(actions,"Удалить",lambda:run(True))
+    remove=button(actions,"Uninstall",lambda:run(True))
     remove.pack(side="right",padx=(10,0))
     footer=tk.Frame(main,bg=BG)
     footer.pack(fill="x",pady=(15,0))
@@ -72,18 +72,18 @@ def show(engine, preview=False):
         if backups.is_dir():
             os.startfile(backups)
         else:
-            messagebox.showinfo("FakeRoles","Резервных копий пока нет.")
-    link=label(footer,"Резервные копии  ↗",10,ACCENT)
+            messagebox.showinfo("FakeRoles","No backups yet.")
+    link=label(footer,"Backups  ↗",10,ACCENT)
     link.config(cursor="hand2")
     link.bind("<Button-1>",lambda _:open_backups())
     link.pack(side="left")
-    retry=label(footer,"Проверить снова",10,MUTED)
+    retry=label(footer,"Check again",10,MUTED)
     retry.config(cursor="hand2")
     retry.pack(side="right")
 
     def inspect():
         if not engine.TARGET.is_file():
-            raise ValueError("Файл %APPDATA%\\Endcord\\dist\\renderer.js не найден.")
+            raise ValueError("Could not find %APPDATA%\\Endcord\\dist\\renderer.js.")
         data=engine.TARGET.read_bytes()
         engine.rebuild(data)
         installed=engine.NAME in engine.parse(data)[2]["p"]
@@ -97,7 +97,7 @@ def show(engine, preview=False):
         try:
             recovery.configure(enabled)
         except Exception as error:
-            raise RuntimeError(f"Плагин установлен. Не удалось изменить автовосстановление. {error}") from error
+            raise RuntimeError(f"FakeRoles installed. Could not change automatic recovery. {error}") from error
         return message
 
     def run(operation=None):
@@ -105,7 +105,7 @@ def show(engine, preview=False):
             item.config(state="disabled")
         retry.unbind("<Button-1>")
         root.protocol("WM_DELETE_WINDOW",lambda:None)
-        status.config(text="Проверяем Endcord…" if operation is None else "Применяем изменения…",fg=ACCENT)
+        status.config(text="Checking Endcord…" if operation is None else "Applying changes…",fg=ACCENT)
         future=pool.submit(inspect) if operation is None else pool.submit(update,operation,auto.get())
         def poll():
             if not future.done():
@@ -120,15 +120,15 @@ def show(engine, preview=False):
                     run()
                     return
                 version,installed=result
-                status.config(text="●  "+version+"  ·  Совместим",fg=MINT)
-                info.config(text="FakeRoles установлен" if installed else "Готов к установке  ·  Резервная копия автоматически")
+                status.config(text="●  "+version+"  ·  Compatible",fg=MINT)
+                info.config(text="FakeRoles installed" if installed else "Ready to install  ·  Automatic backup")
                 auto.set(recovery.STATE.exists())
                 toggle.config(state="normal")
-                primary.config(text="Применить и восстановить" if installed else "Установить FakeRoles",state="normal")
+                primary.config(text="Apply and repair" if installed else "Install FakeRoles",state="normal")
                 if installed or auto.get():
                     remove.config(state="normal")
             except Exception as error:
-                status.config(text="Не удалось завершить проверку" if operation is None else "Операция прервана",fg="#ff9d9d")
+                status.config(text="Compatibility check failed" if operation is None else "Operation stopped",fg="#ff9d9d")
                 info.config(text=str(error))
                 if recovery.STATE.exists():
                     remove.config(state="normal")

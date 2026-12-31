@@ -1,10 +1,13 @@
-# 1.0.0-rc.2
+# Changelog
 
-- Добавлено окно установки, восстановления и удаления.
-- Совместимость определяется по модулям и структуре клиента. Проверены две ревизии Endcord 4.1.3.
-- Добавлено добровольное восстановление через планировщик Windows.
-- Добавлены проверки смены сборки, неполного обновления, повторного запуска и ошибок планировщика.
+## 1.0.0
 
-# 1.0.0-rc.1
+First stable release for Windows x64. Includes the standalone installer and manual ZIP, English setup and documentation, Russian documentation and English or Russian plugin controls.
 
-Первая отдельная сборка для Windows x64 и Endcord 3a44fe1. Включает локальные роли, корону, группы участников, значки, градиенты, интеграции с HideEndcord, RoleColorEverywhere и PermissionsViewer. Добавлены автономный установщик, удаление и автоматические проверки на временных копиях.
+## 1.0.0-rc.2
+
+Added a graphical installer, structural compatibility checks and optional recovery through Windows Task Scheduler. Added tests for build changes, pending updates and scheduler errors.
+
+## 1.0.0-rc.1
+
+Introduced local roles, owner crowns, member grouping, role icons, nickname gradients, backups and integrations with HideEndcord, RoleColorEverywhere and PermissionsViewer.

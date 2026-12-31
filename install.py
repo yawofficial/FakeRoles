@@ -23,7 +23,7 @@ def require(condition, reason):
 
 def parse(data):
     footer = FOOTER.search(data)
-    require(footer and re.match(rb"// Endcord [a-fA-F0-9]{7,40}\n",data), "Неизвестный формат Endcord.")
+    require(footer and re.match(rb"// Endcord [a-fA-F0-9]{7,40}\n",data), "Unsupported Endcord format.")
     header, start, locales = map(int, footer.groups())
     require(data.startswith(b"\n/*endcord-chunks ", header), "Invalid header")
     index_at = data.index(b"\n", header + 1) + 1
@@ -101,7 +101,7 @@ def rebuild(data, remove=False):
 
 
 def apply(remove, expected=None):
-    require(TARGET.is_file(), "Endcord не найден в %APPDATA%\\Endcord.")
+    require(TARGET.is_file(), "Endcord not found in %APPDATA%\\Endcord.")
     for path in (ROOT, TARGET.parent, TARGET, ROOT / "backups", ROOT / "backups" / NAME):
         require(not path.is_symlink() and not path.is_junction(), "Unexpected link")
     require(not TARGET.with_name("update-state.json").exists(), "Endcord update pending")
@@ -109,7 +109,7 @@ def apply(remove, expected=None):
     require(expected is None or expected == original, 'Endcord changed')
     result = rebuild(original, remove)
     if result == original:
-        return "Изменения не нужны."
+        return "Already up to date."
     require(rebuild(result, remove) == result, "Repeat check failed")
     require(rebuild(result, True) == rebuild(original, True), "Other modules changed")
     backup = ROOT / "backups" / "FakeRoles" / (hashlib.sha256(original).hexdigest() + ".js")
@@ -129,7 +129,7 @@ def apply(remove, expected=None):
         require(TARGET.read_bytes() == result, "Write failed")
     finally:
         temporary.unlink(missing_ok=True)
-    return ("Плагин удалён." if remove else "Плагин установлен. Включите FakeRoles в настройках Endcord.") + f"\n\nРезервная копия\n{backup}"
+    return ("Plugin removed." if remove else "Plugin installed. Enable FakeRoles in Endcord settings.") + f"\n\nBackup\n{backup}"
 
 
 def main():
@@ -155,7 +155,7 @@ def main():
         message = apply(bool(args))
         status = 0
     except Exception as error:
-        message = f"Операция не завершена.\n\n{error}"
+        message = f"Operation failed.\n\n{error}"
         status = 1
     if not quiet:
         ctypes.windll.user32.MessageBoxW(None, message, "FakeRoles | yaw", 16 if status else 64)

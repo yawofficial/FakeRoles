@@ -1,65 +1,59 @@
 # FakeRoles
 
-Локальный плагин для Endcord от **yaw**. Меняет отображение ролей только на вашем компьютере. Другие участники видят исходный профиль. Плагин не выдаёт права на сервере.
+English · [Русский](README.ru.md)
 
-Неофициальный проект. Не связан с Discord или командой [Endcord](https://github.com/Endcord/Endcord).
+Preview roles, nickname colors and the owner crown in Endcord. Changes are visible only on your computer. Other members keep their real roles and permissions.
 
-| Способ | Скачать | Требования |
-| --- | --- | --- |
-| Графический установщик | [FakeRoles-Setup.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0-rc.2/FakeRoles-Setup.exe) | Windows x64 |
-| Ручная установка | [FakeRoles-Manual.zip](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0-rc.2/FakeRoles-Manual.zip) | Windows x64 и Python 3.14 |
+An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord). This project is independent of Discord and Endcord.
 
-## Установка через EXE
+## Download v1.0.0
 
-Установщик проверяет внутреннюю структуру Endcord в стандартной папке `%APPDATA%\Endcord\dist`. Установщик изменяет локальный файл `renderer.js`, включая интеграции с интерфейсом Endcord и PermissionsViewer. На сборках `3a44fe1` и `f25428e` проверены установка и восстановление файлов. Другие сборки с той же структурой могут подойти. Если проверка не пройдена или обновление ещё выполняется, запись отменяется.
+| Windows x64 | Requirements |
+| --- | --- |
+| [FakeRoles-Setup.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0/FakeRoles-Setup.exe) | Standalone graphical installer with optional automatic recovery |
+| [FakeRoles-Manual.zip](https://github.com/yawofficial/FakeRoles/releases/download/v1.0.0/FakeRoles-Manual.zip) | Python 3.14, no extra packages |
 
-1. Полностью закройте Discord, в том числе в системном трее.
-2. Запустите **FakeRoles-Setup.exe** из таблицы выше. Python и права администратора не нужны. EXE не подписан. Сверьте SHA-256 с контрольной суммой релиза.
-3. Дождитесь проверки. При желании отметьте «Восстанавливать после обновлений» и нажмите «Установить FakeRoles».
-4. Откройте Discord и включите **FakeRoles** в настройках плагинов Endcord. Требуется ForceOwnerCrown.
+Both options modify `%APPDATA%\Endcord\dist\renderer.js` and save a backup first. The installer checks the structure of the client before writing. File installation and recovery were tested during development on Endcord 4.1.3 builds `3a44fe1` and `f25428e`. Future builds may need an updated installer.
 
-## Ручная установка без EXE
+## Install
 
-1. Полностью закройте Discord, включая значок в трее.
-2. Распакуйте **FakeRoles-Manual.zip** целиком. Сохраните все файлы рядом. Отдельный `FakeRoles.js` требует регистрации в клиенте.
-3. Откройте PowerShell в распакованной папке и выполните команду ниже. Никакие пакеты через pip устанавливать не нужно.
+Close Discord completely, including its system tray icon. Choose one method.
+
+**Graphical installer** — Run FakeRoles-Setup.exe, wait for the compatibility check and click **Install FakeRoles**. If upgrading, click **Apply and repair**. The executable is unsigned. Check its SHA-256 against the [release notes](https://github.com/yawofficial/FakeRoles/releases/tag/v1.0.0).
+
+**Manual installation** — Extract the entire ZIP, open PowerShell in the extracted folder and run the following command. The scripts register the plugin with Endcord, so keep the files together.
 
 ```powershell
 python -B install.py --quiet
 ```
 
-После сообщения об успешной установке откройте Discord и включите FakeRoles. Требуется ForceOwnerCrown. Для удаления закройте клиент и выполните в той же папке
+Restart Discord and enable FakeRoles in Endcord settings. ForceOwnerCrown is required. The installer is in English. Plugin controls use Russian when the client reports a Russian locale and English otherwise.
+
+## Using FakeRoles
+
+- Open a member’s server profile. Click **+** to find a role or **×** to remove one locally. Right-click **+** to set a nickname color or create a custom role.
+- Right-click a member and select **Owner crown**. Select it again to remove the crown. Each server can have one local crown holder.
+- Role order controls member groups, colors and icons. The highest role with an icon supplies the badge. Invisible users stay offline.
+- Enable RoleColorEverywhere for additional name colors and PermissionsViewer to inspect permissions from visible server roles. Custom decorative roles grant no permissions.
+- With HideEndcord active, the role controls follow the local permission preview and role hierarchy. Use the member or server context menu to reset changes.
+
+## Recovery and removal
+
+Optional **Restore after Endcord updates** creates a per-user Windows scheduled task. It checks every 15 minutes while you are signed in and restores the bundled plugin if it is missing from a compatible build. It does not download updates. Restart Discord after recovery. See `%LOCALAPPDATA%\FakeRoles\recovery.log` for the latest recovery result or error.
+
+To disable recovery, clear the checkbox and click **Apply and repair**. Manual installation does not create a scheduled task. Repeat the manual command if an update removes the plugin.
+
+Close Discord and select **Uninstall** in the installer, or run the command below from the extracted folder. Both methods disable scheduled recovery and preserve settings and backups.
 
 ```powershell
 python -B install.py --remove --quiet
 ```
 
-Ручная установка не создаёт задачу Windows. После обновления Endcord повторите команду установки, если плагин исчез. Для автоматического восстановления используйте EXE.
+Backups are stored under `%APPDATA%\Endcord\backups\FakeRoles`. For manual rollback, save the current renderer separately and restore a backup from the same build as `renderer.js`.
 
-## Автовосстановление
+## Build and test
 
-Опция выключена при первой установке. При включении установщик копирует свой EXE в `%LOCALAPPDATA%\FakeRoles` и создаёт задачу `FakeRoles-Recovery-…` для текущего пользователя. Каждые 15 минут во время сеанса Windows она проверяет файл клиента. При отсутствии плагина в совместимой сборке задача сохраняет резервную копию и восстанавливает встроенную версию FakeRoles. Загрузки из сети нет.
-
-После восстановления перезапустите Discord. Последний результат восстановления или ошибка записывается в `%LOCALAPPDATA%\FakeRoles\recovery.log`. Для отключения снимите флажок и нажмите «Применить и восстановить». Удаление плагина через установщик также отключает задачу. Если вы удалите плагин вручную, включённая задача может вернуть его.
-
-## Использование
-
-- Откройте серверный профиль участника. Плюс рядом с ролями открывает поиск, крестик локально снимает роль.
-- Правая кнопка мыши на плюсе открывает настройку цвета и собственных ролей.
-- В меню участника выберите «Корона владельца». Повторное нажатие снимает корону. Владелец с короной может быть только один на сервере.
-- Порядок ролей, группа в списке, значок и цвет ника зависят от иерархии. В режиме невидимки плагин не выводит вас в онлайн.
-- Для дополнительных эффектов включите RoleColorEverywhere, PermissionsViewer или HideEndcord. При скрытии через F8 доступность кнопок зависит от локальных прав и иерархии. PermissionsViewer показывает права видимых серверных ролей. Созданные вручную декоративные роли не содержат разрешений.
-- Для сброса воспользуйтесь меню участника или сервера. Настройки хранятся локально.
-
-## Удаление и восстановление
-
-Закройте Discord. Нажмите «Удалить» в установщике или выполните `.\FakeRoles-Setup.exe --remove` в PowerShell. Настройки и резервные копии сохранятся.
-
-Перед каждой записью установщик сохраняет предыдущий renderer в `%APPDATA%\Endcord\backups\FakeRoles`. В случае ошибки сохраните текущий файл отдельно и восстановите соответствующую копию той же сборки под именем renderer.js. Не переносите старые копии в новую сборку. Обновление Endcord может перезаписать плагин.
-
-## Сборка и тестирование
-
-На Windows x64 из корня проекта с Python 3.14 и Node.js 22 или новее выполните в PowerShell
+From the repository root on Windows x64, use Python 3.14 and Node.js 22 or newer.
 
 ```powershell
 python -m pip install -r requirements-build.txt
@@ -68,8 +62,8 @@ python -B verify.py
 python -B verify.py --exe
 ```
 
-Результат сборки находится в dist. Для тестов нужен совместимый renderer в стандартной папке. Тесты читают его и используют временные копии для записи. Они проверяют логику плагина и установщик. Для проверки перехода между сборками добавьте после --exe путь к чистому renderer.js другой сборки. Тесты подменяют вызов планировщика и запускают обработчик восстановления напрямую. Визуальную проверку внутри клиента проводят отдельно.
+The executable is written to `dist`. Tests read a compatible local renderer and write to temporary copies. To test a build transition, append the path to another clean renderer after `--exe`. Scheduler registration is mocked. The recovery handler runs directly.
 
-## Лицензия
+## License
 
-GPL-3.0-or-later, см. [LICENSE](LICENSE). Интеграции адаптированы для [Endcord](https://github.com/Endcord/Endcord) и [Vencord](https://github.com/Vendicated/Vencord). Исходный клиент и пользовательские данные не входят в комплект.
+[GPL-3.0-or-later](LICENSE). Integrations target Endcord and [Vencord](https://github.com/Vendicated/Vencord). No client binaries or personal settings are bundled.
