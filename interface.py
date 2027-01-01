@@ -7,12 +7,13 @@ import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox
 
+import glass
 import recovery
 import updates
 
-BG, PANEL, TEXT, MUTED, PURPLE, GREEN = "#11131d", "#1d2130", "#f7f7ff", "#bbc1d6", "#bdaaff", "#88e4cd"
+BG, PANEL, TEXT, MUTED, PURPLE, GREEN = "#060608", "#1e1f25", "#f6f6f8", "#adafb9", "#eeeeef", "#84ebbf"
 CONFIG = recovery.HOME / "manager.json"
 
 
@@ -38,12 +39,6 @@ def show(engine, preview=False):
     check = tk.BooleanVar(value=config.get("check", False))
     release = None
     busy = False
-    style = ttk.Style()
-    style.theme_use("clam")
-    style.configure("Horizontal.TProgressbar", background=PURPLE, troughcolor=PANEL, bordercolor=PANEL, lightcolor=PURPLE, darkcolor=PURPLE, borderwidth=0, thickness=3)
-    main = tk.Frame(root, bg=BG, padx=26, pady=20)
-    main.pack()
-
     def tr(en, russian):
         return russian if ru.get() else en
 
@@ -53,10 +48,6 @@ def show(engine, preview=False):
         if CONFIG.is_symlink():
             raise ValueError("Invalid settings path")
         CONFIG.write_text(json.dumps(dict(ru=ru.get(), backup=backup.get(), check=check.get())))
-
-    def label(parent, text, size=10, color=TEXT, bold=False):
-        return tk.Label(parent, text=text, bg=parent["bg"], fg=color, justify="left", anchor="w",
-                        font=("Segoe UI",size,"bold" if bold else "normal"))
 
     def button(parent, text, action, primary=False):
         base, hover = (PURPLE,"#d4caff") if primary else (PANEL,"#33394e")
@@ -84,25 +75,24 @@ def show(engine, preview=False):
         if busy:
             return
         busy = True
-        root.attributes("-disabled", True)
+        panel.pending=True
         status.config(text=title,fg=PURPLE)
-        progress.config(mode="indeterminate")
-        progress.start(12)
         future = pool.submit(job)
         def poll():
             nonlocal busy
             if not future.done():
                 root.after(70,poll)
                 return
-            progress.stop()
-            progress.config(mode="determinate", value=0)
             busy = False
-            root.attributes("-disabled", False)
-            root.focus_force()
+            panel.pending=False
+            panel.invalidate()
+            panel.focus_set()
             try:
                 done(future.result())
             except Exception as error:
-                status.config(text=str(error)[:200],fg="#ffacac")
+                status.config(text=tr("Operation failed","Ошибка"),fg="#ffacac")
+                if not preview:
+                    messagebox.showerror("FakeRoles",str(error))
             if preview and not busy:
                 root.after(400,root.destroy)
         poll()
@@ -211,60 +201,44 @@ def show(engine, preview=False):
     def switch():
         ru.set(not ru.get())
         save()
-        draw()
-
-    def draw():
-        nonlocal status,progress,client,installed,primary,repair,remove,search,latest
-        for child in main.winfo_children():
-            child.destroy()
-        header=tk.Frame(main,bg=BG)
-        header.pack(fill="x")
-        icon=tk.Canvas(header,width=46,height=46,bg=BG,highlightthickness=0)
-        icon.pack(side="left",padx=(0,8))
-        icon.create_polygon(3,12,15,20,23,6,31,20,43,12,38,33,8,33,fill=PURPLE)
-        icon.create_line(9,37,37,37,fill=GREEN,width=3)
-        label(header,"FakeRoles",21,TEXT,True).pack(side="left")
-        label(header,"  v"+engine.VERSION+"   /   yaw",10,MUTED).pack(side="left",pady=(9,0))
-        button(header,"EN" if ru.get() else "RU",switch).pack(side="right")
-        card=tk.Frame(main,bg=PANEL,padx=15,pady=10)
-        card.pack(fill="x",pady=(15,10))
-        rows=[]
-        for i,name in enumerate(["Endcord",tr("Installed","Установлено"),tr("Latest on GitHub","Релиз GitHub")]):
-            label(card,name,10,MUTED).grid(row=i,column=0,sticky="w",pady=4)
-            value=label(card,"—",10,TEXT,True)
-            value.grid(row=i,column=1,sticky="e",padx=10)
-            rows.append(value)
-        client,installed,latest=rows
-        card.columnconfigure(1,weight=1)
-        search=button(card,tr("Check","Проверить"),lookup)
-        search.grid(row=2,column=2)
+        panel.controls["search"].config(text=tr("Check","Проверить"),command=lookup)
         display_release()
-        for var,name in [(auto,tr("Restore after Endcord updates","Восстанавливать после обновлений Endcord")),
-                         (backup,tr("Back up before installation and repair","Копия перед установкой и восстановлением")),
-                         (check,tr("Check GitHub when the manager opens","Проверять GitHub при запуске менеджера"))]:
-            tk.Checkbutton(main,text=" "+name,variable=var,bg=BG,fg=TEXT,selectcolor=PANEL,
-                           activebackground=BG,activeforeground=PURPLE,font=("Segoe UI",10),
-                           cursor="hand2",command=save if var!=auto else None).pack(anchor="w",pady=2)
-        label(main,tr("Recovery runs every 15 minutes while signed in.","Восстановление каждые 15 минут во время сеанса."),9,MUTED).pack(anchor="w")
-        status=label(main,"",10,MUTED)
-        status.config(width=54,wraplength=415)
-        status.pack(fill="x",pady=(12,6))
-        progress=ttk.Progressbar(main,mode="determinate")
-        progress.pack(fill="x",pady=(0,9))
-        primary=button(main,tr("Install","Установить"),apply,True)
-        primary.config(state="disabled")
-        primary.pack(fill="x",ipady=3)
-        bar=tk.Frame(main,bg=BG)
-        bar.pack(fill="x",pady=(8,0))
-        repair=button(bar,tr("Repair","Починить"),apply)
-        remove=button(bar,tr("Uninstall","Удалить"),lambda:apply(True))
-        repair.config(state="disabled")
-        remove.config(state="normal" if recovery.STATE.exists() else "disabled")
-        for item in [repair,button(bar,tr("Backups","Копии"),backups),remove,button(bar,"GitHub",lambda:webbrowser.open(updates.REPO))]:
-            item.pack(side="left",expand=True,fill="x",padx=2)
         refresh()
 
-    status=progress=client=installed=primary=repair=remove=search=latest=None
-    draw()
+    def toggle(key):
+        variable=variables[key]
+        variable.set(not variable.get())
+        if key!="auto":
+            save()
+        panel.invalidate()
+
+    def close():
+        if not busy:
+            root.destroy()
+
+    def minimize():
+        root.overrideredirect(False)
+        root.iconify()
+
+    def restore_frame(event):
+        if event.widget==root and root.state()=="normal" and not root.overrideredirect():
+            root.after_idle(lambda:root.overrideredirect(True))
+
+    root.overrideredirect(True)
+    root.bind("<Map>",restore_frame)
+    root.bind("<Alt-F4>",lambda _:close())
+    root.protocol("WM_DELETE_WINDOW",close)
+    variables=dict(auto=auto,backup=backup,check=check)
+    actions=dict(language=switch,minimize=minimize,close=close,search=lookup,primary=apply,repair=apply,
+                 backups=backups,remove=lambda:apply(True),github=lambda:webbrowser.open(updates.REPO))
+    for key in variables:
+        actions[key]=lambda key=key:toggle(key)
+    panel=glass.Menu(root,ru,variables,tr,actions,engine.VERSION,animation.value)
+    status,client,installed,primary,repair,remove,search,latest=(panel.controls[key] for key in
+        ("status","client","installed","primary","repair","remove","search","latest"))
+    remove.state="normal" if recovery.STATE.exists() else "disabled"
+    width,height=panel.size
+    root.geometry(f"{width}x{height}+{(root.winfo_screenwidth()-width)//2}+{(root.winfo_screenheight()-height)//2}")
+    refresh()
     root.mainloop()
     pool.shutdown()

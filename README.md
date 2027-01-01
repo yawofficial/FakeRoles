@@ -6,17 +6,21 @@ Preview roles, nickname colors and the owner crown in Endcord. Changes are visib
 
 An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord). This project is independent of Discord and Endcord.
 
-## FakeRoles 1.1.0 for Windows x64
+## FakeRoles 1.2.0 for Windows x64
 
-**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.1.0/FakeRoles.exe)**
+**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.0/FakeRoles.exe)**
 
 One file installs, updates, repairs and removes the plugin. The manager modifies the local `%APPDATA%\Endcord\dist\renderer.js` file.
 
-SHA-256 · `602ca99dcaa703395483aa38be211a171a0d6f040f2b1926006d62a9e9ee25c6`
+Version 1.2.0 introduces a graphite interface and a silver crown icon. Drag the top bar to move the window, click EN or RU to switch languages, or use Tab and Enter to navigate.
 
-Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.1.0**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
+<img src="docs/manager-en.png" width="420" alt="FakeRoles 1.2.0 · EN">
 
-The manager displays the detected Endcord build, the installed plugin and the latest stable release when checked. Use **EN** or **RU** to override your Windows language. Legacy builds without version metadata are labelled Legacy.
+SHA-256 · `e17208af95c18b98f2f97dafa60b862671c6f0e4f77c220afbf7b7348b8a06b7`
+
+Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.2.0**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
+
+The manager displays the detected Endcord version, the installed plugin and the latest stable release when checked. Legacy builds without version metadata are labelled Legacy.
 
 - **Check** reads the latest public GitHub release. When a newer version is available, choose Download and save it under a different name or in another folder. Run the new manager to apply the update. Downloads are checked against the GitHub asset SHA-256. Checking on startup is optional.
 - **Repair** reapplies the bundled plugin. **Backups** lists saved renderers and lets you restore a compatible copy after a checksum check. Restoring disables scheduled recovery.
@@ -54,7 +58,7 @@ python -m pip install -r requirements-build.txt
 .\build.ps1
 python -B verify.py
 python -B verify.py --exe
-python -B -m unittest test_manager
+python -B -m unittest test_manager test_menu
 ```
 
 The executable is written to `dist`. Tests read a compatible local renderer and write to temporary copies. To test a build transition, append the path to another clean renderer after `--exe`. Scheduler registration is mocked. The recovery handler runs directly.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Redesigned the Windows manager with graphite panels, a silver crown icon, custom window controls, animated switches and keyboard navigation. Added interaction tests for both languages, installation, repair, rollback and removal.
+
 ## 1.1.0
 
 One Windows executable for installation, updates, repairs, rollback and removal. Added Russian and English manager controls, optional release checks, verified downloads and a custom crown icon.

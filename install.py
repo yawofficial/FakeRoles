@@ -14,7 +14,7 @@ TARGET = ROOT / "dist" / "renderer.js"
 SOURCE = Path(__file__).with_name("FakeRoles.js")
 FOOTER = re.compile(rb"/\*endcord-layout (\d+) (\d+) (\d+)\*/\n?$")
 NAME = "FakeRoles"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def require(condition, reason):
