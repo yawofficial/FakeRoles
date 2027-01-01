@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+FakeRoles now uses Endcord’s language for the plugin description, role picker, custom role editor, context menus, tooltips and validation messages. Choose English, Turkish, Russian, Spanish or French in Endcord. The Windows manager keeps its own language setting.
+
 ## 1.2.1
 
 Fixed taskbar and Alt+Tab visibility for the frameless Windows manager. Installation creates a per-user Start menu shortcut. The manager now remembers a choice of English, Turkish, Russian, Spanish or French. The plugin description follows Endcord’s own language. Added documentation in all five languages.

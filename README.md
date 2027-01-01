@@ -6,21 +6,21 @@ Preview roles, nickname colors and the owner crown in Endcord. Changes are visib
 
 An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord). This project is independent of Discord and Endcord.
 
-## FakeRoles 1.2.1 for Windows x64
+## FakeRoles 1.2.2 for Windows x64
 
-**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.1/FakeRoles.exe)**
+**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
 
 One file installs, updates, repairs and removes the plugin. The manager modifies the local `%APPDATA%\Endcord\dist\renderer.js` file.
 
-The frameless window now appears on the taskbar and in Alt+Tab. Drag the top bar to move it. Click the language code and choose English, Turkish, Russian, Spanish or French. The manager remembers your choice. The plugin description follows Endcord’s language independently.
+The frameless window now appears on the taskbar and in Alt+Tab. Drag the top bar to move it. Click the language code and choose English, Turkish, Russian, Spanish or French. The manager remembers your choice. In Discord, the plugin description, role picker, custom role editor, menus, tooltips and error messages follow Endcord’s language. Role names stay as you entered them.
 
 Installing or updating with the EXE saves a copy in `%LOCALAPPDATA%\FakeRoles` and creates a Start menu shortcut. Search Windows for **FakeRoles**. Uninstall removes the shortcut. If you uninstall from the running copy, the EXE stays in that folder.
 
-<img src="docs/manager-en.png" width="420" alt="FakeRoles 1.2.1 · EN">
+<img src="docs/manager-en.png" width="420" alt="FakeRoles 1.2.2 · EN">
 
-SHA-256 · `510489f548721332e953bda6325fe18f8cce908b2c20c1dbffac4189e2a6c7e5`
+SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
 
-Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.2.1**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
+Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.2.2**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
 
 The manager displays the detected Endcord version, the installed plugin and the latest stable release when checked. Legacy builds without version metadata are labelled Legacy.
 

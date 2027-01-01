@@ -14,14 +14,25 @@ let status='dnd'
 const events=new Set()
 const listen={addChangeListener:fn=>events.add(fn),removeChangeListener:fn=>events.delete(fn)}
 const common={UserStore:{getCurrentUser:()=>user},GuildRoleStore:{...listen,getSortedRoles:()=>roles},GuildMemberStore:{getMember:()=>({roles:[]})},GuildStore:{getGuild:()=>({ownerId:'other'})},PresenceStore:{...listen,getStatus:()=>status,getActivities:()=>[]}}
-Function(src.replace('module.exports = { default: definePlugin','module.test={save,setRole,appearance,nameText};module.exports = { default: definePlugin')+';return FakeRoles')()(k=>({k29:{definePluginSettings:()=>({store:settings})},k98:{default:x=>x,OptionType:{CUSTOM:1}},k101:common,k103:{findStoreLazy:()=>list}}[k]),moduleUnderTest)
+Function(src.replace('module.exports = { default: definePlugin','module.test={messages,localize,save,setRole,appearance,nameText};module.exports = { default: definePlugin')+';return FakeRoles')()(k=>({k29:{definePluginSettings:()=>({store:settings})},k98:{default:x=>x,OptionType:{CUSTOM:1}},k101:common,k103:{findStoreLazy:()=>list}}[k]),moduleUnderTest)
 const plugin=moduleUnderTest.exports.default
 const {save,setRole,appearance,nameText}=moduleUnderTest.test
-for (const [language,word] of Object.entries({en:"profile",ru:"профил",tr:"profil",es:"perfil",fr:"profil"})) {
+const labels = new Set([...src.matchAll(/localize\("([^"]+)"/g)].map(match=>match[1]))
+for (const [language,word,crown] of [
+    ["en","Only you","Owner crown"],["tr","yalnızca","Sunucu sahibi tacı"],
+    ["ru","только вам","Корона владельца"],["es","Solo tú","Corona del propietario"],
+    ["fr","vous seul","Couronne du propriétaire"]
+]) {
     global.Endcord.Settings={language}
-    assert.ok(plugin.description.toLowerCase().includes(word),language)
+    assert.ok(plugin.description.includes(word),language)
+    assert.equal(moduleUnderTest.test.localize("Owner crown"),crown)
+    for (const key of labels) {
+        const expected = language==="en" ? key : moduleUnderTest.test.messages[key][language]
+        assert.ok(expected?.trim(),language+" "+key)
+        assert.equal(moduleUnderTest.test.localize(key),expected)
+    }
 }
-delete global.Endcord.Settings
+global.Endcord.Settings={language:"en"}
 plugin.start()
 const view=p=>list.getProps('g',p)
 function fixture(counts) {

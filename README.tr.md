@@ -1,10 +1,10 @@
-# FakeRoles 1.2.1 · Windows x64
+# FakeRoles 1.2.2 · Windows x64
 
 [English](README.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-**[FakeRoles.exe dosyasını indir](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.1/FakeRoles.exe)**
+**[FakeRoles.exe dosyasını indir](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
 
-SHA-256 · `510489f548721332e953bda6325fe18f8cce908b2c20c1dbffac4189e2a6c7e5`
+SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
 
 **yaw** tarafından geliştirilen bu gayriresmî Endcord eklentisi, rolleri, ad renklerini ve sahip tacını yalnızca sizin bilgisayarınızda değiştirir. Gerçek izinler değişmez.
 
@@ -12,7 +12,7 @@ SHA-256 · `510489f548721332e953bda6325fe18f8cce908b2c20c1dbffac4189e2a6c7e5`
 
 Discord’u sistem tepsisinden de kapatın. İmzasız EXE dosyasını açın, **FakeRoles’u kur** seçeneğini kullanın veya mevcut sürümü güncelleyin. Discord’u yeniden başlatın ve Endcord’da FakeRoles ile ForceOwnerCrown’u etkinleştirin. EXE için Python veya Node.js gerekmez.
 
-Üst çubuktaki dil koduna tıklayın. İngilizce, Türkçe, Rusça, İspanyolca veya Fransızca seçebilirsiniz. Yönetici seçiminizi kaydeder. Eklenti açıklaması Endcord’un dilini izler. Pencere görev çubuğunda ve Alt+Tab’da görünür. Kurulumdan sonra Başlat menüsünde FakeRoles’u arayın.
+Üst çubuktaki dil koduna tıklayın. İngilizce, Türkçe, Rusça, İspanyolca veya Fransızca seçebilirsiniz. Yönetici seçiminizi kaydeder. Discord’da eklenti açıklaması, rol seçici, özel rol düzenleyicisi, menüler, ipuçları ve hata mesajları Endcord’da seçtiğiniz dilde görünür. Rol adları değişmez. Pencere görev çubuğunda ve Alt+Tab’da görünür. Kurulumdan sonra Başlat menüsünde FakeRoles’u arayın.
 
 ## Kullanım
 

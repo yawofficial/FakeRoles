@@ -1,10 +1,10 @@
-# FakeRoles 1.2.1 · Windows x64
+# FakeRoles 1.2.2 · Windows x64
 
 [English](README.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-**[Descargar FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.1/FakeRoles.exe)**
+**[Descargar FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
 
-SHA-256 · `510489f548721332e953bda6325fe18f8cce908b2c20c1dbffac4189e2a6c7e5`
+SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
 
 Plugin no oficial de **yaw** para Endcord. Los roles, los colores y la corona solo cambian en tu equipo. Los permisos reales se mantienen.
 
@@ -12,7 +12,7 @@ Plugin no oficial de **yaw** para Endcord. Los roles, los colores y la corona so
 
 Cierra Discord también en la bandeja del sistema. Ejecuta el EXE sin firma y elige **Instalar FakeRoles** o actualiza la versión anterior. Reinicia Discord y activa FakeRoles y ForceOwnerCrown en Endcord. El EXE funciona sin Python ni Node.js.
 
-Pulsa el código de idioma de la barra superior. El gestor recuerda si eliges inglés, turco, ruso, español o francés. La descripción del plugin sigue el idioma de Endcord. La ventana aparece en la barra de tareas y en Alt+Tab. Tras instalar, busca FakeRoles en Inicio.
+Pulsa el código de idioma de la barra superior. El gestor recuerda si eliges inglés, turco, ruso, español o francés. En Discord, la descripción del plugin, el selector y el editor de roles, los menús, las ayudas y los mensajes de error usan el idioma de Endcord. Los nombres de los roles no cambian. La ventana aparece en la barra de tareas y en Alt+Tab. Tras instalar, busca FakeRoles en Inicio.
 
 ## Uso
 

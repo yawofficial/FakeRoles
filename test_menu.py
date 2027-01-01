@@ -38,6 +38,8 @@ class Menu(unittest.TestCase):
                     wait()
                 try:
                     wait()
+                    root.focus_force()
+                    root.update()
                     click("repair")
                     self.assertEqual(target.read_bytes(),clean)
                     win=ctypes.windll.user32
@@ -45,6 +47,7 @@ class Menu(unittest.TestCase):
                     self.assertEqual(win.GetWindowLongW(hwnd,-20)&0x40080,0x40000)
                     self.assertFalse(win.GetWindow(hwnd,4))
                     click("language")
+                    self.assertIs(root.focus_get(),panel.language_menu)
                     panel.language_menu.event_generate("<Escape>")
                     root.update()
                     self.assertFalse(panel.language_menu.winfo_ismapped())
@@ -68,9 +71,9 @@ class Menu(unittest.TestCase):
                     click("github")
                     browser.assert_called_once()
                     click("search")
-                    self.assertEqual(panel.controls["latest"].text,"v1.2.1")
+                    self.assertEqual(panel.controls["latest"].text,"v1.2.2")
                     click("primary")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.1")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.2")
                     click("primary")
                     click("repair")
                     click("backups")
@@ -82,7 +85,7 @@ class Menu(unittest.TestCase):
                     click("primary")
                     confirm.return_value=False
                     click("remove")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.1")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.2")
                     confirm.return_value=True
                     click("remove")
                     self.assertEqual(clean,target.read_bytes())
@@ -99,7 +102,7 @@ class Menu(unittest.TestCase):
 
             prefs=home/"prefs.json"
             prefs.write_text('{"ru":false}')
-            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.1",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
+            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.2",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
                 interface.show(install)
                 if errors:
                     raise errors[0]
