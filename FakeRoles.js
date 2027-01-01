@@ -1061,8 +1061,16 @@ function FakeRoles(require, module) {
 
     module.exports = { default: definePlugin({
         name: "FakeRoles",
-        version: "1.2.0",
-        description: localize("Use + in a profile to add roles. Right-click + for colors and custom roles or a member for the owner crown. Only you see the changes.", "Роли через + в профиле. ПКМ по плюсу — цвет и свои роли. ПКМ по участнику — корона. Видно только тебе."),
+        version: "1.2.1",
+        get description() {
+            const code = (require("k29").Settings?.language || globalThis.Endcord?.Settings?.language || globalThis.navigator?.language || "en").toLowerCase().split("-")[0]
+            return ({
+                ru: "Роли через + в профиле. ПКМ по плюсу — цвет и свои роли. ПКМ по участнику — корона. Видно только тебе.",
+                tr: "Rol eklemek için profilde + düğmesine tıklayın. Renk ve özel roller için + düğmesine, sahip tacı için üyeye sağ tıklayın. Değişiklikleri yalnızca siz görürsünüz.",
+                es: "Añade roles con + en el perfil. Haz clic derecho en + para elegir colores y roles personalizados o en un miembro para darle la corona. Solo tú verás los cambios.",
+                fr: "Ajoutez des rôles avec + dans le profil. Faites un clic droit sur + pour les couleurs et les rôles personnalisés ou sur un membre pour la couronne. Vous seul voyez les changements."
+            })[code] || "Use + in a profile to add roles. Right-click + for colors and custom roles or a member for the owner crown. Only you see the changes."
+        },
         authors: [{ name: "yaw", id: 1216707199741591642n }],
         tags: ["Appearance", "Roles", "Servers"],
         enabledByDefault: true,

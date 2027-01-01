@@ -2,6 +2,7 @@ import sys
 from compatibility import visibility, viewer_number, validate_core
 import ctypes
 import recovery
+import start_menu
 import hashlib
 import json
 import os
@@ -14,7 +15,7 @@ TARGET = ROOT / "dist" / "renderer.js"
 SOURCE = Path(__file__).with_name("FakeRoles.js")
 FOOTER = re.compile(rb"/\*endcord-layout (\d+) (\d+) (\d+)\*/\n?$")
 NAME = "FakeRoles"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 
 def require(condition, reason):
@@ -183,6 +184,7 @@ def main():
         if args:
             recovery.configure(False)
         message = apply(bool(args))
+        start_menu.register(bool(args))
         status = 0
     except Exception as error:
         message = f"Operation failed.\n\n{error}"

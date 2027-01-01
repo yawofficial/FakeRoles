@@ -9,8 +9,10 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
+import languages
 import glass
 import recovery
+import start_menu
 import updates
 
 BG, PANEL, TEXT, MUTED, PURPLE, GREEN = "#060608", "#1e1f25", "#f6f6f8", "#adafb9", "#eeeeef", "#84ebbf"
@@ -19,6 +21,7 @@ CONFIG = recovery.HOME / "manager.json"
 
 def show(engine, preview=False):
     root = tk.Tk()
+    root.withdraw()
     root.title("FakeRoles  /  yaw")
     root.iconbitmap(str(Path(__file__).with_name("crown.ico")))
     root.configure(bg=BG)
@@ -33,21 +36,26 @@ def show(engine, preview=False):
     except (OSError, ValueError) as error:
         messagebox.showwarning("FakeRoles", str(error))
         config = {}
-    ru = tk.BooleanVar(value=config.get("ru", ctypes.windll.kernel32.GetUserDefaultUILanguage() & 1023 == 25))
+    default = {25:"ru",31:"tr",10:"es",12:"fr"}.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 1023,"en")
+    if "ru" in config:
+        default = "ru" if config["ru"] else "en"
+    code = config.get("language",default)
+    language = tk.StringVar(value=code if isinstance(code,str) and code in languages.NAMES else "en")
     auto = tk.BooleanVar(value=recovery.STATE.exists())
     backup = tk.BooleanVar(value=config.get("backup", True))
     check = tk.BooleanVar(value=config.get("check", False))
     release = None
     busy = False
     def tr(en, russian):
-        return russian if ru.get() else en
+        code = language.get()
+        return russian if code == "ru" else languages.MESSAGES.get(en,{}).get(code,en)
 
     def save():
         recovery.validate()
         recovery.HOME.mkdir(exist_ok=True, parents=True)
         if CONFIG.is_symlink():
             raise ValueError("Invalid settings path")
-        CONFIG.write_text(json.dumps(dict(ru=ru.get(), backup=backup.get(), check=check.get())))
+        CONFIG.write_text(json.dumps(dict(language=language.get(), backup=backup.get(), check=check.get())))
 
     def button(parent, text, action, primary=False):
         base, hover = (PURPLE,"#d4caff") if primary else (PANEL,"#33394e")
@@ -92,7 +100,7 @@ def show(engine, preview=False):
             except Exception as error:
                 status.config(text=tr("Operation failed","Ошибка"),fg="#ffacac")
                 if not preview:
-                    messagebox.showerror("FakeRoles",str(error))
+                    messagebox.showerror("FakeRoles",tr("Operation failed","Ошибка")+"\n\n"+str(error))
             if preview and not busy:
                 root.after(400,root.destroy)
         poll()
@@ -140,6 +148,10 @@ def show(engine, preview=False):
                     recovery.configure(enabled)
             except Exception as error:
                 raise RuntimeError(tr("Files updated. Recovery settings failed. ","Файлы обновлены. Ошибка настройки восстановления. ")+str(error)) from error
+            try:
+                start_menu.register(delete or (restore is not None and not engine.installed(engine.TARGET.read_bytes())))
+            except Exception as error:
+                raise RuntimeError(tr("Files updated. Check the Start menu shortcut.","Файлы обновлены. Проверьте ярлык в меню «Пуск».")+f"\n{error}") from error
         def finished(_):
             auto.set(recovery.STATE.exists())
             save()
@@ -199,7 +211,33 @@ def show(engine, preview=False):
             search.config(text=tr("Download","Скачать"),command=download)
 
     def switch():
-        ru.set(not ru.get())
+        if panel.language_menu.winfo_ismapped():
+            dismiss()
+            return
+        menu = panel.language_menu
+        menu.delete(0,"end")
+        for code,name in languages.NAMES.items():
+            menu.insert("end","  "+name+("  ✓" if code == language.get() else ""))
+        current = list(languages.NAMES).index(language.get())
+        menu.selection_set(current)
+        menu.activate(current)
+        x,y = panel.point(901,100)
+        menu.place(x=x,y=y,anchor="ne")
+        menu.focus_set()
+
+    def dismiss(event=None):
+        panel.language_menu.place_forget()
+        panel.focus_set()
+
+    def select_language(event):
+        menu = panel.language_menu
+        selected = menu.curselection()
+        dismiss()
+        if not selected:
+            return
+        code = list(languages.NAMES)[selected[0]]
+        language.set(code)
+        primary.config(text=tr("Install FakeRoles","Установить FakeRoles"))
         save()
         panel.controls["search"].config(text=tr("Check","Проверить"),command=lookup)
         display_release()
@@ -216,16 +254,13 @@ def show(engine, preview=False):
         if not busy:
             root.destroy()
 
-    def minimize():
-        root.overrideredirect(False)
-        root.iconify()
+    win = ctypes.windll.user32
+    win.GetParent.restype = ctypes.c_void_p
 
-    def restore_frame(event):
-        if event.widget==root and root.state()=="normal" and not root.overrideredirect():
-            root.after_idle(lambda:root.overrideredirect(True))
+    def minimize():
+        win.ShowWindow(hwnd,6)
 
     root.overrideredirect(True)
-    root.bind("<Map>",restore_frame)
     root.bind("<Alt-F4>",lambda _:close())
     root.protocol("WM_DELETE_WINDOW",close)
     variables=dict(auto=auto,backup=backup,check=check)
@@ -233,12 +268,24 @@ def show(engine, preview=False):
                  backups=backups,remove=lambda:apply(True),github=lambda:webbrowser.open(updates.REPO))
     for key in variables:
         actions[key]=lambda key=key:toggle(key)
-    panel=glass.Menu(root,ru,variables,tr,actions,engine.VERSION,animation.value)
+    panel=glass.Menu(root,language,variables,tr,actions,engine.VERSION,animation.value)
+    menu = panel.language_menu = tk.Listbox(panel,height=5,width=24,bg=PANEL,fg=TEXT,exportselection=False,
+        selectbackground="#393b44",selectforeground=TEXT,font=("Segoe UI",-max(15,int(panel.scale*36))),
+        relief="flat",activestyle="none",highlightbackground=MUTED,highlightcolor=MUTED,cursor="hand2")
+    menu.bind("<ButtonRelease-1>",select_language)
+    menu.bind("<Return>",select_language)
+    menu.bind("<Escape>",dismiss)
+    menu.bind("<FocusOut>",lambda _:menu.place_forget())
     status,client,installed,primary,repair,remove,search,latest=(panel.controls[key] for key in
         ("status","client","installed","primary","repair","remove","search","latest"))
     remove.state="normal" if recovery.STATE.exists() else "disabled"
     width,height=panel.size
     root.geometry(f"{width}x{height}+{(root.winfo_screenwidth()-width)//2}+{(root.winfo_screenheight()-height)//2}")
+    root.update_idletasks()
+    hwnd = ctypes.c_void_p(win.GetParent(ctypes.c_void_p(root.winfo_id())))
+    style = win.GetWindowLongW(hwnd,-20)
+    win.SetWindowLongW(hwnd,-20,(style | 0x40000) & ~0x80)
+    root.deiconify()
     refresh()
     root.mainloop()
     pool.shutdown()

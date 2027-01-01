@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Fixed taskbar and Alt+Tab visibility for the frameless Windows manager. Installation creates a per-user Start menu shortcut. The manager now remembers a choice of English, Turkish, Russian, Spanish or French. The plugin description follows Endcord’s own language. Added documentation in all five languages.
+
 ## 1.2.0
 
 Redesigned the Windows manager with graphite panels, a silver crown icon, custom window controls, animated switches and keyboard navigation. Added interaction tests for both languages, installation, repair, rollback and removal.

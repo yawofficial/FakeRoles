@@ -17,6 +17,11 @@ const common={UserStore:{getCurrentUser:()=>user},GuildRoleStore:{...listen,getS
 Function(src.replace('module.exports = { default: definePlugin','module.test={save,setRole,appearance,nameText};module.exports = { default: definePlugin')+';return FakeRoles')()(k=>({k29:{definePluginSettings:()=>({store:settings})},k98:{default:x=>x,OptionType:{CUSTOM:1}},k101:common,k103:{findStoreLazy:()=>list}}[k]),moduleUnderTest)
 const plugin=moduleUnderTest.exports.default
 const {save,setRole,appearance,nameText}=moduleUnderTest.test
+for (const [language,word] of Object.entries({en:"profile",ru:"профил",tr:"profil",es:"perfil",fr:"profil"})) {
+    global.Endcord.Settings={language}
+    assert.ok(plugin.description.toLowerCase().includes(word),language)
+}
+delete global.Endcord.Settings
 plugin.start()
 const view=p=>list.getProps('g',p)
 function fixture(counts) {

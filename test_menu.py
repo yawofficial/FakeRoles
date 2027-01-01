@@ -1,3 +1,4 @@
+import ctypes
 import tempfile
 import time
 import unittest
@@ -39,9 +40,26 @@ class Menu(unittest.TestCase):
                     wait()
                     click("repair")
                     self.assertEqual(target.read_bytes(),clean)
+                    win=ctypes.windll.user32
+                    hwnd=ctypes.c_void_p(win.GetParent(ctypes.c_void_p(root.winfo_id())))
+                    self.assertEqual(win.GetWindowLongW(hwnd,-20)&0x40080,0x40000)
+                    self.assertFalse(win.GetWindow(hwnd,4))
                     click("language")
-                    self.assertTrue(panel.ru.get())
-                    click("language")
+                    panel.language_menu.event_generate("<Escape>")
+                    root.update()
+                    self.assertFalse(panel.language_menu.winfo_ismapped())
+                    for index,code in enumerate(("en","tr","ru","es","fr","en")):
+                        click("language")
+                        menu=panel.language_menu
+                        self.assertTrue(menu.winfo_ismapped())
+                        x,y,w,h=menu.bbox(index%5)
+                        for event in ("<ButtonPress-1>","<ButtonRelease-1>"):
+                            menu.event_generate(event,x=x+5,y=y+h//2)
+                        root.update()
+                        wait()
+                        self.assertEqual(panel.language.get(),code)
+                        self.assertIn(code,prefs.read_text())
+                        self.assertEqual(panel.controls["search"].text,["Check","Kontrol","Проверить","Buscar","Vérifier","Check"][index])
                     for key in ["auto","backup","check"]:
                         initial=panel.variables[key].get()
                         click(key)
@@ -50,9 +68,9 @@ class Menu(unittest.TestCase):
                     click("github")
                     browser.assert_called_once()
                     click("search")
-                    self.assertEqual(panel.controls["latest"].text,"v1.2.0")
+                    self.assertEqual(panel.controls["latest"].text,"v1.2.1")
                     click("primary")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.0")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.1")
                     click("primary")
                     click("repair")
                     click("backups")
@@ -64,12 +82,15 @@ class Menu(unittest.TestCase):
                     click("primary")
                     confirm.return_value=False
                     click("remove")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.0")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.1")
                     confirm.return_value=True
                     click("remove")
                     self.assertEqual(clean,target.read_bytes())
                     click("minimize")
-                    root.deiconify()
+                    self.assertTrue(win.IsIconic(hwnd))
+                    win.ShowWindow(hwnd,9)
+                    self.assertFalse(win.IsIconic(hwnd))
+                    self.assertEqual(win.GetWindowLongW(hwnd,-20)&0x40080,0x40000)
                     root.update()
                     click("close")
                 except Exception as exc:
@@ -78,7 +99,7 @@ class Menu(unittest.TestCase):
 
             prefs=home/"prefs.json"
             prefs.write_text('{"ru":false}')
-            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.0",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
+            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.1",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
                 interface.show(install)
                 if errors:
                     raise errors[0]

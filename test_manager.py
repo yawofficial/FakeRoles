@@ -33,7 +33,7 @@ class ManagerTests(unittest.TestCase):
             target.write_bytes(clean)
             with patch.object(install,"ROOT",root),patch.object(install,"TARGET",target):
                 install.apply(False)
-                self.assertEqual(install.installed(target.read_bytes()),"1.2.0")
+                self.assertEqual(install.installed(target.read_bytes()),"1.2.1")
                 backup=next(install.backups().glob("*.js"))
                 install.restore(backup)
                 self.assertEqual(target.read_bytes(),clean)

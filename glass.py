@@ -70,13 +70,13 @@ class Control:
 
 
 class Menu(tk.Canvas):
-    def __init__(self,root,ru,variables,tr,actions,version,animate):
+    def __init__(self,root,language,variables,tr,actions,version,animate):
         self.scale=min(.68, (root.winfo_screenheight()-68)/H,(root.winfo_screenwidth()-20)/W,
                        max(.5,root.winfo_fpixels("1i")/192))
         self.size=self.point(W,H)
         super().__init__(root,width=self.size[0],height=self.size[1],bg="#060608",highlightthickness=0,takefocus=True)
         self.pack()
-        self.ru,self.variables,self.tr,self.version=ru,variables,tr,version
+        self.language,self.variables,self.tr,self.version=language,variables,tr,version
         self.animate=animate
         self.base=background()
         self.layer=self.create_image(0,0,anchor="nw")
@@ -186,7 +186,7 @@ class Menu(tk.Canvas):
         text(825,65,t("EN","RU"),29,"bold",align="mm")
         draw.line((857,62,869,74,881,62),fill=WHITE,width=3)
         current=controls["installed"].text
-        good=current and current not in ("Not installed","Не установлен")
+        good=current and current != t("Not installed","Не установлен")
         draw.ellipse((79,187,96,204),fill=MINT if good else SILVER)
         state=t("Installed","Установлен") if good else current or t("Checking","Проверка")
         text(114,193,state,29,"bold")
@@ -252,7 +252,7 @@ class Menu(tk.Canvas):
         if self.pending:
             self.phase=(self.phase+34)%900
             draw.rounded_rectangle((40+self.phase,1070,178+self.phase,1075),3,fill=MINT)
-        if status.text and not status.text.startswith(("Close Discord","Перед изменениями")):
+        if status.text and status.text != t("Close Discord before making changes.","Перед изменениями закройте Discord."):
             text(534,1345,status.text[:65],23,color=status.fg,align="mm",width=690)
         self.photo=ImageTk.PhotoImage(image.resize(self.size,Image.Resampling.LANCZOS))
         self.itemconfigure(self.layer,image=self.photo)

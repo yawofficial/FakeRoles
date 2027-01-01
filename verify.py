@@ -51,10 +51,14 @@ def run():
         invoke()
         check(target.read_bytes()==expected,"Install mismatch")
         check(any(p.read_bytes()==clean for p in (target.parents[1]/"backups/FakeRoles").glob("*.js")),"Backup mismatch")
+        shortcut = Path(folder)/"Microsoft/Windows/Start Menu/Programs/FakeRoles.lnk"
+        if "--exe" in sys.argv:
+            check(shortcut.is_file() and (Path(folder)/"FakeRoles/FakeRoles.exe").read_bytes()==Path(command[0]).read_bytes(),"Start menu")
         invoke()
         check(target.read_bytes()==expected,"Repeat mismatch")
         invoke("--remove")
         invoke("--remove")
+        check(not shortcut.exists(),"Shortcut removal")
         check(target.read_bytes()==clean,"Uninstall mismatch")
         target.write_bytes(original)
         invoke()

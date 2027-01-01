@@ -1,4 +1,4 @@
-[English](README.md) · Русский
+[English](README.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md)
 
 # FakeRoles
 
@@ -6,19 +6,21 @@
 
 Неофициальный проект. Не связан с Discord или командой [Endcord](https://github.com/Endcord/Endcord).
 
-## FakeRoles 1.2.0 для Windows x64
+## FakeRoles 1.2.1 для Windows x64
 
-**[Скачать FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.0/FakeRoles.exe)**
+**[Скачать FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.1/FakeRoles.exe)**
 
 Один файл для установки, обновления, восстановления и удаления. Менеджер изменяет локальный файл `%APPDATA%\Endcord\dist\renderer.js`.
 
-В версии 1.2.0 у менеджера новый графитовый интерфейс и значок с серебристой короной. Перетаскивайте окно за верхнюю панель. Нажмите EN или RU для смены языка. Для навигации с клавиатуры используйте Tab и Enter.
+Окно без рамки теперь отображается на панели задач и в Alt+Tab. Перетаскивайте его за верхнюю панель. Нажмите на код языка и выберите английский, турецкий, русский, испанский или французский. Менеджер запоминает выбор. Описание плагина отдельно следует языку Endcord.
 
-<img src="docs/manager-ru.png" width="420" alt="FakeRoles 1.2.0 · RU">
+При установке или обновлении через EXE менеджер сохраняет копию в `%LOCALAPPDATA%\FakeRoles` и создаёт ярлык в меню «Пуск». Введите **FakeRoles** в поиске Windows. При удалении плагина ярлык исчезнет. Если запустить удаление из этой копии, сам EXE останется в папке.
 
-SHA-256 · `e17208af95c18b98f2f97dafa60b862671c6f0e4f77c220afbf7b7348b8a06b7`
+<img src="docs/manager-ru.png" width="420" alt="FakeRoles 1.2.1 · RU">
 
-Закройте Discord, включая значок в трее. Запустите **FakeRoles.exe** и нажмите **Установить FakeRoles** или **Обновить до 1.2.0**. Откройте Discord и включите FakeRoles в Endcord. Требуется ForceOwnerCrown. Для EXE не нужны Python и Node.js. Файл не подписан.
+SHA-256 · `510489f548721332e953bda6325fe18f8cce908b2c20c1dbffac4189e2a6c7e5`
+
+Закройте Discord, включая значок в трее. Запустите **FakeRoles.exe** и нажмите **Установить FakeRoles** или **Обновить до 1.2.1**. Откройте Discord и включите FakeRoles в Endcord. Требуется ForceOwnerCrown. Для EXE не нужны Python и Node.js. Файл не подписан.
 
 Менеджер определяет язык Windows. Старые версии без номера отмечены как «Старая сборка».
 
