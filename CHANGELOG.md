@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+Fixed an empty FakeRoles submenu in the member context menu. The submenu now appears only when there are local changes to reset. The Owner crown checkbox stays available separately.
+
 ## 1.2.2
 
 FakeRoles now uses Endcord’s language for the plugin description, role picker, custom role editor, context menus, tooltips and validation messages. Choose English, Turkish, Russian, Spanish or French in Endcord. The Windows manager keeps its own language setting.

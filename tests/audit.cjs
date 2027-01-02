@@ -76,6 +76,24 @@ check("real role update invalidates local palette",({records,setRole,appearance,
     listener?.()
     assert.equal(appearance("g","me").colorRoleId,null)
 })
+check("FakeRoles submenu is shown only when there are reset actions",({plugin,save})=>{
+    const menu=id=>{
+        const items=[]
+        plugin.contextMenus["user-context"](items,{guildId:"g",user:{id}})
+        assert.equal(items[0].props.id,"fr-crown")
+        return items[1]?.children.map(child=>child.props.id) ?? []
+    }
+    assert.deepEqual(menu("me"),[])
+    save("g",{roles:[{id:"custom",name:"Custom"}]})
+    assert.deepEqual(menu("me"),["fr-clear"])
+    save("g",{people:{me:{color:"#ffffff"}}})
+    assert.deepEqual(menu("me"),["fr-reset","fr-clear"])
+    assert.deepEqual(menu("other"),["fr-clear"])
+    save("g",{hideOwner:true})
+    assert.deepEqual(menu("me"),["fr-clear"])
+    save("g",{})
+    assert.deepEqual(menu("me"),[])
+})
 check("crown, owner hiding, reset member and reset guild",({plugin,force,settings,user})=>{
     function menu(u=user){
         const items=[]
@@ -105,7 +123,7 @@ check("crown, owner hiding, reset member and reset guild",({plugin,force,setting
     menu({id:"third"})[1].children[0].props.action()
     assert.equal(selected(owner),true)
     menu(owner)[0].props.action()
-    menu()[1].children[1].children[0].props.action()
+    menu()[1].children.find(child=>child.props.id==="fr-clear").children[0].props.action()
     assert.deepEqual(settings.servers,{})
 })
 check("picker search, empty state, wrap up, Enter, IME",({render,Picker,settings})=>{

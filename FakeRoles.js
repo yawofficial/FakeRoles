@@ -1042,12 +1042,18 @@ function FakeRoles(require, module) {
             id: "fr-crown", key: "fr-crown", checked, label: localize("Owner crown"),
             action: () => toggleCrown(guild, user.id)
         }))
-        items.push(h(MenuItem, { key: "fake-roles", id: "fake-roles", label: "FakeRoles" },
-            data.people?.[user.id] && h(MenuItem, { id: "fr-reset", color: "danger", label: localize("Reset member"),
-                action: () => updatePerson(guild, user.id, null) }),
-            (data.hideOwner || data.roles?.length > 0 || Object.keys(data.people ?? {}).length > 0) &&
-                h(MenuItem, { id: "fr-clear", label: localize("Reset server"), color: "danger" },
-                    h(MenuItem, { id: "fr-confirm", label: localize("Delete all FakeRoles settings for this server"), color: "danger", action: () => save(guild, {}) }))))
+        const resetActions = []
+        if (data.people?.[user.id]) {
+            resetActions.push(h(MenuItem, { id: "fr-reset", key: "fr-reset", color: "danger", label: localize("Reset member"),
+                action: () => updatePerson(guild, user.id, null) }))
+        }
+        if (data.hideOwner || data.roles?.length || Object.keys(data.people ?? {}).length) {
+            resetActions.push(h(MenuItem, { id: "fr-clear", key: "fr-clear", label: localize("Reset server"), color: "danger" },
+                h(MenuItem, { id: "fr-confirm", label: localize("Delete all FakeRoles settings for this server"), color: "danger", action: () => save(guild, {}) })))
+        }
+        if (resetActions.length) {
+            items.push(h(MenuItem, { key: "fake-roles", id: "fake-roles", label: "FakeRoles" }, ...resetActions))
+        }
     }
 
     const css = `
@@ -1103,7 +1109,7 @@ function FakeRoles(require, module) {
 
     module.exports = { default: definePlugin({
         name: "FakeRoles",
-        version: "1.2.2",
+        version: "1.2.3",
         get description() {
             return ({
                 ru: "Позволяет менять роли, цвет ника и корону владельца сервера. Изменения видны только вам.",

@@ -6,9 +6,9 @@ Preview roles, nickname colors and the owner crown in Endcord. Changes are visib
 
 An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord). This project is independent of Discord and Endcord.
 
-## FakeRoles 1.2.2 for Windows x64
+## FakeRoles 1.2.3 for Windows x64
 
-**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
+**[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
 One file installs, updates, repairs and removes the plugin. The manager modifies the local `%APPDATA%\Endcord\dist\renderer.js` file.
 
@@ -18,9 +18,9 @@ Installing or updating with the EXE saves a copy in `%LOCALAPPDATA%\FakeRoles` a
 
 <img src="docs/manager-en.png" width="420" alt="FakeRoles 1.2.2 · EN">
 
-SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
+SHA-256 · `4ba50b77b6138c172c335f0d96dcb8df8404a3409b111eed0f0608abf249c0af`
 
-Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.2.2**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
+Close Discord completely, including its tray icon. Run **FakeRoles.exe** and choose **Install FakeRoles** or **Update to 1.2.3**. Start Discord and enable FakeRoles in Endcord. ForceOwnerCrown is required. The executable is unsigned. No Python or Node.js installation is needed for the EXE.
 
 The manager displays the detected Endcord version, the installed plugin and the latest stable release when checked. Legacy builds without version metadata are labelled Legacy.
 

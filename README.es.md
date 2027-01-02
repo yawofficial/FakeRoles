@@ -1,10 +1,10 @@
-# FakeRoles 1.2.2 · Windows x64
+# FakeRoles 1.2.3 · Windows x64
 
 [English](README.md) · [Türkçe](README.tr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-**[Descargar FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
+**[Descargar FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
-SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
+SHA-256 · `4ba50b77b6138c172c335f0d96dcb8df8404a3409b111eed0f0608abf249c0af`
 
 Plugin no oficial de **yaw** para Endcord. Los roles, los colores y la corona solo cambian en tu equipo. Los permisos reales se mantienen.
 

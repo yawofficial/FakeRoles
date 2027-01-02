@@ -6,9 +6,9 @@
 
 Неофициальный проект. Не связан с Discord или командой [Endcord](https://github.com/Endcord/Endcord).
 
-## FakeRoles 1.2.2 для Windows x64
+## FakeRoles 1.2.3 для Windows x64
 
-**[Скачать FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.2/FakeRoles.exe)**
+**[Скачать FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
 Один файл для установки, обновления, восстановления и удаления. Менеджер изменяет локальный файл `%APPDATA%\Endcord\dist\renderer.js`.
 
@@ -18,9 +18,9 @@
 
 <img src="docs/manager-ru.png" width="420" alt="FakeRoles 1.2.2 · RU">
 
-SHA-256 · `682d28f76610e91c5d63a42012383f0c0718ebc3ff0795ee6535c30a2df3f60e`
+SHA-256 · `4ba50b77b6138c172c335f0d96dcb8df8404a3409b111eed0f0608abf249c0af`
 
-Закройте Discord, включая значок в трее. Запустите **FakeRoles.exe** и нажмите **Установить FakeRoles** или **Обновить до 1.2.2**. Откройте Discord и включите FakeRoles в Endcord. Требуется ForceOwnerCrown. Для EXE не нужны Python и Node.js. Файл не подписан.
+Закройте Discord, включая значок в трее. Запустите **FakeRoles.exe** и нажмите **Установить FakeRoles** или **Обновить до 1.2.3**. Откройте Discord и включите FakeRoles в Endcord. Требуется ForceOwnerCrown. Для EXE не нужны Python и Node.js. Файл не подписан.
 
 Менеджер определяет язык Windows. Старые версии без номера отмечены как «Старая сборка».
 

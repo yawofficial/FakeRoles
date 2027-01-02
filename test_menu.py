@@ -71,9 +71,9 @@ class Menu(unittest.TestCase):
                     click("github")
                     browser.assert_called_once()
                     click("search")
-                    self.assertEqual(panel.controls["latest"].text,"v1.2.2")
+                    self.assertEqual(panel.controls["latest"].text,"v1.2.3")
                     click("primary")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.2")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.3")
                     click("primary")
                     click("repair")
                     click("backups")
@@ -85,7 +85,7 @@ class Menu(unittest.TestCase):
                     click("primary")
                     confirm.return_value=False
                     click("remove")
-                    self.assertEqual(install.installed(target.read_bytes()),"1.2.2")
+                    self.assertEqual(install.installed(target.read_bytes()),"1.2.3")
                     confirm.return_value=True
                     click("remove")
                     self.assertEqual(clean,target.read_bytes())
@@ -102,7 +102,7 @@ class Menu(unittest.TestCase):
 
             prefs=home/"prefs.json"
             prefs.write_text('{"ru":false}')
-            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.2",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
+            with patch.multiple(install,ROOT=home,TARGET=target),patch.object(interface,"CONFIG",prefs),patch.object(recovery,"configure") as scheduler,patch.object(interface.webbrowser,"open") as browser,patch.object(interface.updates,"latest",return_value=("v1.2.3",None)),patch.object(interface.messagebox,"askyesno",return_value=True) as confirm,patch.object(tk.Tk,"mainloop",exercise):
                 interface.show(install)
                 if errors:
                     raise errors[0]
