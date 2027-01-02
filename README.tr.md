@@ -4,6 +4,8 @@
 
 **[FakeRoles.exe dosyasını indir](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
+**v1.2.3’teki yenilik.** Üyenin sağ tık menüsündeki FakeRoles alt menüsü yalnızca sıfırlanabilecek yerel değişiklikler varsa görünür. **Sunucu sahibi tacı** ayrı bir seçenek olarak kalır.
+
 SHA-256 · `4ba50b77b6138c172c335f0d96dcb8df8404a3409b111eed0f0608abf249c0af`
 
 **yaw** tarafından geliştirilen bu gayriresmî Endcord eklentisi, rolleri, ad renklerini ve sahip tacını yalnızca sizin bilgisayarınızda değiştirir. Gerçek izinler değişmez.

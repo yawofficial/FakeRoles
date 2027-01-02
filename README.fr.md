@@ -4,6 +4,8 @@
 
 **[Télécharger FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
+**Nouveauté de la v1.2.3.** Le sous-menu FakeRoles du menu contextuel d’un membre s’affiche uniquement si des changements locaux peuvent être réinitialisés. **Couronne du propriétaire** reste une option séparée.
+
 SHA-256 · `4ba50b77b6138c172c335f0d96dcb8df8404a3409b111eed0f0608abf249c0af`
 
 Plugin non officiel de **yaw** pour Endcord. Les rôles, les couleurs et la couronne ne changent que sur votre ordinateur. Les permissions réelles restent intactes.

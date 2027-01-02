@@ -10,6 +10,8 @@ An unofficial plugin by **yaw** for [Endcord](https://github.com/Endcord/Endcord
 
 **[Download FakeRoles.exe](https://github.com/yawofficial/FakeRoles/releases/download/v1.2.3/FakeRoles.exe)**
 
+**New in v1.2.3.** The FakeRoles submenu in a member’s context menu appears only when there are local changes to reset. The **Owner crown** checkbox remains a separate item.
+
 One file installs, updates, repairs and removes the plugin. The manager modifies the local `%APPDATA%\Endcord\dist\renderer.js` file.
 
 The frameless window now appears on the taskbar and in Alt+Tab. Drag the top bar to move it. Click the language code and choose English, Turkish, Russian, Spanish or French. The manager remembers your choice. In Discord, the plugin description, role picker, custom role editor, menus, tooltips and error messages follow Endcord’s language. Role names stay as you entered them.
